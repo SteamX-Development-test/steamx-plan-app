@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>SteamX plan</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#081631;--bg2:#0f2a5c;--card:#10285a;--line:rgba(255,255,255,.10);--tx:#e8eefb;--mu:#9fb3d9;--cy:#25d0f0;--or:#f07c00;--rd:#ff5a4f;--gr:#8a94a8;--ok:#3ddc97}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{background:radial-gradient(900px 500px at 10% -10%,#1d4f9c 0%,var(--bg2) 40%,var(--bg) 100%) fixed;min-height:100vh;padding-bottom:84px}
+header{padding:18px 16px 8px}
+header .k{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--cy);font-weight:700}
+header h1{font-size:22px;font-weight:800;margin-top:2px}
+header .u{font-size:12px;color:var(--mu);margin-top:2px}
+main{padding:6px 14px}
+h2{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--cy);font-weight:700;margin:20px 2px 8px}
+.card{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:10px}
+.pill{font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;color:#081631;white-space:nowrap}
+.id{font-weight:800}
+.mu{color:var(--mu)} .sm{font-size:13px}
+.bar{height:8px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden;margin:9px 0 8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),#5be3ff)}
+.steps div{font-size:14px;padding:3px 0;display:flex;gap:8px;color:var(--mu)}
+.steps div.ok{color:var(--tx)} .steps b{width:16px;flex:none;color:#5d6d8f} .steps .ok b{color:var(--cy)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:22px;font-weight:800} .stat span{font-size:11px;color:var(--mu)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx);border-radius:20px;padding:6px 12px;font-size:13px;font-weight:600}
+.chip.on{background:var(--cy);color:#081631;border-color:var(--cy)}
+.task .t{font-weight:600;margin-top:5px}
+.task .m{font-size:12.5px;color:var(--mu);margin-top:4px}
+.task details summary{list-style:none;cursor:pointer} .task details summary::-webkit-details-marker{display:none}
+.task .more{font-size:13px;color:var(--mu);margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+.g{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-left:auto;white-space:nowrap}
+.tl{border-left:2px solid rgba(37,208,240,.4);margin-left:6px;padding-left:14px}
+.ev{position:relative;padding:6px 0 10px}
+.ev:before{content:'';position:absolute;left:-21px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--cy)}
+.ev .d{font-weight:800;color:var(--cy);font-size:13px}
+.ev .s{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:1px;margin-left:6px}
+.ev .w{margin-top:2px}
+.ev .o{font-size:12.5px;color:var(--mu);margin-top:2px;word-break:break-word}
+.lv b{font-size:16px} .lv .kv{font-size:13px;margin-top:4px} .lv .kv span{color:var(--mu)}
+.miss{color:#ffd2a6}
+ul.l{list-style:none} ul.l li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px} ul.l li:last-child{border:0}
+code{font:12px ui-monospace,Menlo,monospace;background:rgba(255,255,255,.08);padding:1px 4px;border-radius:4px;word-break:break-all}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(8,22,49,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{background:none;border:0;color:var(--mu);font:600 11px/1.2 inherit;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button i{font-style:normal;font-size:19px}
+nav button.on{color:var(--cy)}
+.err{padding:40px 20px;text-align:center;color:var(--mu)}
+</style></head><body>
+<header><div class="k">SteamX · Senior curriculum</div><h1>Plan &amp; progress</h1><div class="u" id="upd">loading…</div></header>
+<main id="main"><div class="err">Loading the plan…</div></main>
+<nav id="nav"></nav>
+<script>
+const tg = window.Telegram && Telegram.WebApp; if (tg && tg.initData) { tg.ready(); tg.expand(); }
+const TABS = [['overview','◎','Overview'],['tasks','☰','Tasks'],['roadmap','➜','Roadmap'],['history','⏱','History'],['decisions','✓','Decisions']];
+const GROUPS = {running:['Running','#3ddc97'],queued:['Queued (idle)','#25d0f0'],approval:['Needs approval','#f07c00'],waiting:['After other task','#f0b400'],owner:['Owner','#c9a7ff'],blocked:['Blocked','#8a94a8'],done:['Done','#5d6d8f'],other:['Other','#8a94a8']};
+const PRIO = {P1:'#ff5a4f',P2:'#f07c00',P3:'#25d0f0',P4:'#8a94a8'};
+let D = null, tab = location.hash.slice(1) || 'overview', filt = 'open';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>')
+  .replace(/(https?:\/\/[^\s|)<]+)/g,'<a href="$1" style="color:var(--cy)">$1</a>');
+
+async function load(){
+  const pages = location.hostname.endsWith('github.io');
+  const mini = pages || location.pathname.endsWith('/app');
+  if (mini && !(tg && tg.initData)) throw new Error('open it inside Telegram');
+  let url = mini ? '/api/plan' : 'api/plan';
+  if (pages) { const a = await (await fetch('api.json', {cache:'no-store'})).json(); url = a.api + '/api/plan'; }
+  const r = await fetch(url, {headers: mini ? {'X-Init-Data': tg.initData} : {}, cache:'no-store'});
+  if (!r.ok) throw new Error(r.status);
+  const nd = await r.json();
+  if (D && D.mtime === nd.mtime) return;
+  D = nd;
+  const dt = new Date(D.mtime*1000);
+  document.getElementById('upd').textContent = 'PLAN.md updated ' + dt.toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  render();
+}
+function navbar(){
+  document.getElementById('nav').innerHTML = TABS.map(([k,i,t]) => `<button class="${k==tab?'on':''}" onclick="go('${k}')"><i>${i}</i>${t}</button>`).join('');
+}
+function go(k){ tab = k; history.replaceState(null,'','#'+k); render(); scrollTo(0,0); tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); }
+function goalCard(g){
+  const pct = g.total ? Math.round(100*g.done/g.total) : 0;
+  return `<div class="card"><div class="row"><span class="pill" style="background:var(--cy)">${g.id}</span><b style="flex:1">${md(g.title)}</b><b style="color:var(--cy)">${g.done}/${g.total}</b></div>
+  <div class="bar"><i style="width:${pct}%"></i></div><div class="steps">${g.steps.map(s=>`<div class="${s.done?'ok':''}"><b>${s.done?'✓':'○'}</b><span>${md(s.text)}</span></div>`).join('')}</div></div>`;
+}
+function taskCard(t){
+  const g = GROUPS[t.group] || GROUPS.other;
+  return `<div class="card task"><details><summary><div class="row"><span class="id">${esc(t.ID)}</span><span class="pill" style="background:${PRIO[t.P]||'#8a94a8'}">${esc(t.P)}</span>
+  <span class="g" style="background:${g[1]}22;color:${g[1]}">${g[0]}</span></div><div class="t">${md(t.Task)}</div>
+  <div class="m">⏳ ${md(t['Est.'])} · start: ${md(t['Start rule'])}</div></summary>
+  <div class="more">Status: ${md(t.Status)}${t.Notes?'<br>Notes: '+md(t.Notes):''}</div></details></div>`;
+}
+function overview(){
+  const c = k => D.tasks.filter(t => t.group==k).length;
+  const open = D.tasks.filter(t => t.group!='done');
+  const next = open.filter(t => t.P=='P1');
+  const gd = D.goals.reduce((a,g)=>a+g.done,0), gt = D.goals.reduce((a,g)=>a+g.total,0);
+  return `<div class="stats">
+   <div class="stat"><b style="color:var(--cy)">${gd}/${gt}</b><span>goal steps done</span></div>
+   <div class="stat"><b>${open.length}</b><span>open tasks</span></div>
+   <div class="stat"><b style="color:var(--or)">${c('approval')}</b><span>need approval</span></div>
+   <div class="stat"><b style="color:var(--ok)">${c('running')}</b><span>running</span></div>
+   <div class="stat"><b style="color:var(--cy)">${c('queued')}</b><span>queued (idle)</span></div>
+   <div class="stat"><b>${D.decisions.length}</b><span>decisions</span></div></div>
+  <h2>Near goals</h2>${D.goals.map(goalCard).join('')}
+  <h2>Where each part stands</h2>${D.status.map(s=>`<div class="card lv"><b>${md(s.Area)}</b>
+   <div class="kv"><span>Built: </span>${md(s.Built)}</div><div class="kv"><span>Checked: </span>${md(s.Checked)}</div>
+   <div class="kv"><span>Simulation: </span>${md(s.Simulation)}</div><div class="kv miss"><span>Missing: </span>${md(s['Still missing'])}</div></div>`).join('')}
+  <h2>Next up (P1)</h2>${next.map(taskCard).join('')}
+  <h2>Only the owner can do</h2><div class="card"><ul class="l">${D.owner.map(o=>`<li>${md(o)}</li>`).join('')}</ul></div>
+  <h2>Running automatically</h2><div class="card"><ul class="l">${D.scheduled.map(s=>`<li><b>${esc(s.ID)}</b> ${md(s.What)}<div class="sm mu">${md(s.When)}</div></li>`).join('')}</ul></div>`;
+}
+function tasks(){
+  const keys = ['open','running','queued','approval','waiting','owner','blocked','done','all'];
+  const lab = k => k=='open'?'Open':k=='all'?'All':GROUPS[k][0];
+  const n = k => k=='all'?D.tasks.length:k=='open'?D.tasks.filter(t=>t.group!='done').length:D.tasks.filter(t=>t.group==k).length;
+  const list = D.tasks.filter(t => filt=='all' || (filt=='open' ? t.group!='done' : t.group==filt));
+  return `<div class="chips">${keys.filter(k=>n(k)).map(k=>`<button class="chip ${k==filt?'on':''}" onclick="filt='${k}';render()">${lab(k)} ${n(k)}</button>`).join('')}</div>
+   ${list.map(taskCard).join('') || '<div class="err">No tasks here.</div>'}
+   <div class="sm mu" style="margin:10px 4px">P1 do next · P2 soon · P3 later · P4 someday. Tap a task for details.</div>`;
+}
+function roadmap(){
+  return `<h2>Near goals</h2>${D.goals.map(goalCard).join('')}
+  <h2>Future work</h2>${D.future.map(f=>`<div class="card"><div class="row" style="align-items:flex-start"><span class="pill" style="background:var(--cy)">${esc(f.id)}</span><div class="sm">${md(f.text)}</div></div></div>`).join('')}
+  <h2>Parked / later</h2><div class="card"><ul class="l">${D.parked.map(p=>`<li>${md(p)}</li>`).join('')}</ul></div>`;
+}
+function hist(){
+  return `<h2>Work done</h2><div class="tl">${D.history.slice().reverse().map(h=>`<div class="ev"><span class="d">${md(h.When)}</span><span class="s">${md(h.Stage)}</span>
+   <div class="w">${md(h['What was done'])}</div><div class="o">${md(h['Main output'])}</div></div>`).join('')}</div>`;
+}
+function decisions(){
+  return `<h2>Open questions</h2><div class="card"><div class="sm mu" style="margin-bottom:4px">${md(D.questions_note)}</div><ul class="l">${D.questions.map(q=>`<li>${md(q)}</li>`).join('')}</ul></div>
+  <h2>Decisions</h2>${D.decisions.slice().reverse().map(d=>`<div class="card"><div class="row"><span class="pill" style="background:var(--or)">${esc(d.ID)}</span><span class="sm mu">${esc(d.Date)}</span></div><div class="sm" style="margin-top:6px">${md(d.Decision)}</div></div>`).join('')}
+  <h2>Experiments &amp; research</h2>${D.experiments.slice().reverse().map(e=>`<div class="card"><div class="row"><span class="pill" style="background:var(--cy)">${esc(e.ID)}</span><span class="sm mu">${esc(e.Date)}</span></div>
+   <div style="font-weight:600;margin-top:6px">${md(e.Question)}</div><div class="sm" style="margin-top:3px">${md(e.Result)}</div><div class="sm mu" style="margin-top:3px">${md(e.Evidence)}</div></div>`).join('')}`;
+}
+function render(){
+  navbar();
+  document.getElementById('main').innerHTML = ({overview,tasks,roadmap,history:hist,decisions})[tab]();
+}
+load().catch(e => { document.getElementById('main').innerHTML = '<div class="err">Could not load the plan ('+esc(e.message)+').</div>'; });
+setInterval(() => load().catch(()=>{}), 60000);
+</script>
+</body></html>
