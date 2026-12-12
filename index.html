@@ -62,7 +62,9 @@ const tg = window.Telegram && Telegram.WebApp; if (tg && tg.initData) { tg.ready
 const TABS = [['overview','◎','Overview'],['tasks','☰','Tasks'],['roadmap','➜','Roadmap'],['history','⏱','History'],['decisions','✓','Decisions']];
 const GROUPS = {running:['Running','#3ddc97'],queued:['Queued (idle)','#25d0f0'],approval:['Needs approval','#f07c00'],waiting:['After other task','#f0b400'],owner:['Owner','#c9a7ff'],blocked:['Blocked','#8a94a8'],done:['Done','#5d6d8f'],other:['Other','#8a94a8']};
 const PRIO = {P1:'#ff5a4f',P2:'#f07c00',P3:'#25d0f0',P4:'#8a94a8'};
-let D = null, tab = location.hash.slice(1) || 'overview', filt = 'open';
+// Telegram Mini Apps put '#tgWebAppData=...' in the URL hash, so the tab is NOT kept in the hash.
+const TABKEYS = ['overview','tasks','roadmap','history','decisions'];
+let D = null, tab = (TABKEYS.includes(sessionStorage.getItem('tab')) ? sessionStorage.getItem('tab') : 'overview'), filt = 'open';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>')
   .replace(/(https?:\/\/[^\s|)<]+)/g,'<a href="$1" style="color:var(--cy)">$1</a>');
@@ -85,7 +87,7 @@ async function load(){
 function navbar(){
   document.getElementById('nav').innerHTML = TABS.map(([k,i,t]) => `<button class="${k==tab?'on':''}" onclick="go('${k}')"><i>${i}</i>${t}</button>`).join('');
 }
-function go(k){ tab = k; history.replaceState(null,'','#'+k); render(); scrollTo(0,0); tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); }
+function go(k){ if (!TABKEYS.includes(k)) k = 'overview'; tab = k; try { sessionStorage.setItem('tab', k); } catch (e) {} render(); scrollTo(0,0); tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); }
 function goalCard(g){
   const pct = g.total ? Math.round(100*g.done/g.total) : 0;
   return `<div class="card"><div class="row"><span class="pill" style="background:var(--cy)">${g.id}</span><b style="flex:1">${md(g.title)}</b><b style="color:var(--cy)">${g.done}/${g.total}</b></div>
@@ -144,6 +146,7 @@ function decisions(){
 }
 function render(){
   navbar();
+  if (!TABKEYS.includes(tab)) tab = 'overview';
   document.getElementById('main').innerHTML = ({overview,tasks,roadmap,history:hist,decisions})[tab]();
 }
 load().catch(e => { document.getElementById('main').innerHTML = '<div class="err">Could not load the plan ('+esc(e.message)+').</div>'; });
