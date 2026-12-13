@@ -120,7 +120,7 @@ function taskCard(t){
   <div class="more">Status: ${md(t.Status)}${t.Notes?'<br>Notes: '+md(t.Notes):''}</div></details></div>`;
 }
 
-function short(s){ s=(s||'').replace(/\*\*/g,''); let c=s.search(/[:(;]/); if(c>=0 && c<20 && s[c]==':'){ s=s.slice(c+1).trim(); c=s.search(/[(;]/); } if(c>12) s=s.slice(0,c); s=s.trim(); s=s.charAt(0).toUpperCase()+s.slice(1); return s.length>64? s.slice(0,62)+'…' : s; }
+function short(s){ s=(s||'').replace(/\*\*/g,''); let c=s.search(/[:(;]/); if(c>=0 && c<14 && s[c]==':'){ s=s.slice(c+1).trim(); c=s.search(/[(;]/); } if(c>12) s=s.slice(0,c); s=s.trim(); s=s.charAt(0).toUpperCase()+s.slice(1); return s.length>64? s.slice(0,62)+'…' : s; }
 function flow(){
   const Q = D.idle; if(!Q) return '';
   const done = Q.done.map(i=>`<span>✓ ${i.ids.join('+')}</span>`).join('');
