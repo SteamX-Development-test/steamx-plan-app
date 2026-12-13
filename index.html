@@ -145,7 +145,7 @@ function flow(){
   const qc = Math.min(Q.quiet_checks,2);
   const running = Q.queue.some(i=>i.state=='running');
   const gate = running ? `<b>Working now</b> · one task at a time` :
-     `<b>Starts when the server is quiet</b><span class="dots">${[0,1].map(n=>`<i class="${n<qc?'on':''}"></i>`).join('')}</span><br>low load, &gt;3 GB RAM free, no other agent · 2 checks in a row (~20 min)`;
+     `<b>Starts when the server is quiet</b><span class="dots">${[0,1].map(n=>`<i class="${n<qc?'on':''}"></i>`).join('')}</span><br>low load, &gt;1.5 GB RAM free, no other agent · 2 checks in a row (~20 min)`;
   const after = D.tasks.filter(t=>t.group=='waiting' || (t.group=='approval' && /after/i.test(t['Start rule']||'')));
   const end = after.length ? `<div class="farrow">↓</div><div class="fend">Then, when unlocked: ${after.map(t=>`<b class="lnk" onclick="openTask('${esc(t.ID)}')">${esc(t.ID)} ›</b> <span class="sm">(${esc(short(t['Start rule']))})</span>`).join(' · ')}</div>` : '';
   const other = Q.other.length ? `<div class="sm mu" style="margin-top:8px">Off the queue: ${Q.other.map(i=>`${i.ids.join('+')} (${i.state})`).join(' · ')}</div>` : '';
