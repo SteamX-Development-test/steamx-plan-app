@@ -72,6 +72,9 @@ nav button.on{color:var(--cy)}
 .fbody{flex:1;min-width:0} .fid{font-weight:800;font-size:13.5px} .ftag{font-size:10px;font-weight:800;border-radius:8px;padding:1px 6px;margin-left:6px;vertical-align:1px}
 .ftit{font-size:12px;color:var(--mu);margin-top:2px} .fest{font-size:11px;color:var(--mu);white-space:nowrap}
 .fend{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--mu)}
+.fnode,.fdone span,.lnk{cursor:pointer;-webkit-tap-highlight-color:transparent} .fnode:active{transform:scale(.985)}
+.fgo{color:var(--cy);font-weight:700;margin-top:3px;text-align:right} .lnk{color:var(--cy)}
+.card.hl{outline:2px solid var(--cy);transition:outline .3s}
 </style></head><body>
 <header><div class="k">SteamX · Senior curriculum</div><h1>Plan &amp; progress</h1><div class="u" id="upd">loading…</div></header>
 <main id="main"><div class="err">Loading the plan…</div></main>
@@ -114,27 +117,37 @@ function goalCard(g){
 }
 function taskCard(t){
   const g = GROUPS[t.group] || GROUPS.other;
-  return `<div class="card task"><details><summary><div class="row"><span class="id">${esc(t.ID)}</span><span class="pill" style="background:${PRIO[t.P]||'#8a94a8'}">${esc(t.P)}</span>
+  return `<div class="card task" id="task-${esc(t.ID)}"><details><summary><div class="row"><span class="id">${esc(t.ID)}</span><span class="pill" style="background:${PRIO[t.P]||'#8a94a8'}">${esc(t.P)}</span>
   <span class="g" style="background:${g[1]}22;color:${g[1]}">${g[0]}</span></div><div class="t">${md(t.Task)}</div>
   <div class="m">⏳ ${md(t['Est.'])} · start: ${md(t['Start rule'])}</div></summary>
   <div class="more">Status: ${md(t.Status)}${t.Notes?'<br>Notes: '+md(t.Notes):''}</div></details></div>`;
 }
 
 function short(s){ s=(s||'').replace(/\*\*/g,''); let c=s.search(/[:(;]/); if(c>=0 && c<14 && s[c]==':'){ s=s.slice(c+1).trim(); c=s.search(/[(;]/); } if(c>12) s=s.slice(0,c); s=s.trim(); s=s.charAt(0).toUpperCase()+s.slice(1); return s.length>64? s.slice(0,62)+'…' : s; }
+function openTask(id){
+  const t = D.tasks.find(x => x.ID == id);
+  filt = t && t.group != 'done' ? 'open' : 'all';
+  go('tasks');
+  const el = document.getElementById('task-' + id);
+  if (!el) return;
+  el.querySelector('details').open = true;
+  el.classList.add('hl'); setTimeout(() => el.classList.remove('hl'), 1800);
+  setTimeout(() => el.scrollIntoView({behavior:'smooth', block:'center'}), 30);
+}
 function flow(){
   const Q = D.idle; if(!Q) return '';
-  const done = Q.done.map(i=>`<span>✓ ${i.ids.join('+')}</span>`).join('');
+  const done = Q.done.map(i=>`<span onclick="openTask('${i.ids[0]}')">✓ ${i.ids.join('+')}</span>`).join('');
   const nodes = Q.queue.map((i,k)=>{
     const cls = i.state=='running' ? 'run' : (k==0 ? 'first' : '');
     const tag = i.state=='running' ? `<span class="ftag" style="background:#3ddc97;color:#081631">RUNNING</span>` : (k==0 ? `<span class="ftag" style="background:#25d0f0;color:#081631">NEXT</span>` : '');
-    return `${k? '<div class="farrow">↓</div>':''}<div class="fnode ${cls}" onclick="filt='queued';go('tasks')"><div class="fnum">${k+1}</div>
-      <div class="fbody"><span class="fid">${i.ids.join(' + ')}</span>${tag}<div class="ftit">${esc(short(i.title))}</div></div><div class="fest">⏳ ${esc(i.est)}</div></div>`;}).join('');
+    return `${k? '<div class="farrow">↓</div>':''}<div class="fnode ${cls}" onclick="openTask('${i.ids[0]}')"><div class="fnum">${k+1}</div>
+      <div class="fbody"><span class="fid">${i.ids.join(' + ')}</span>${tag}<div class="ftit">${esc(short(i.title))}</div></div><div class="fest">⏳ ${esc(i.est)}<div class="fgo">details ›</div></div></div>`;}).join('');
   const qc = Math.min(Q.quiet_checks,2);
   const running = Q.queue.some(i=>i.state=='running');
   const gate = running ? `<b>Working now</b> · one task at a time` :
      `<b>Starts when the server is quiet</b><span class="dots">${[0,1].map(n=>`<i class="${n<qc?'on':''}"></i>`).join('')}</span><br>low load, &gt;3 GB RAM free, no other agent · 2 checks in a row (~20 min)`;
   const after = D.tasks.filter(t=>t.group=='waiting' || (t.group=='approval' && /after/i.test(t['Start rule']||'')));
-  const end = after.length ? `<div class="farrow">↓</div><div class="fend">Then, when unlocked: ${after.map(t=>`<b>${esc(t.ID)}</b> <span class="sm">(${esc(short(t['Start rule']))})</span>`).join(' · ')}</div>` : '';
+  const end = after.length ? `<div class="farrow">↓</div><div class="fend">Then, when unlocked: ${after.map(t=>`<b class="lnk" onclick="openTask('${esc(t.ID)}')">${esc(t.ID)} ›</b> <span class="sm">(${esc(short(t['Start rule']))})</span>`).join(' · ')}</div>` : '';
   const other = Q.other.length ? `<div class="sm mu" style="margin-top:8px">Off the queue: ${Q.other.map(i=>`${i.ids.join('+')} (${i.state})`).join(' · ')}</div>` : '';
   return `<div class="flow">${done?`<div class="fdone">${done}</div><div class="farrow">↓</div>`:''}<div class="fgate">${gate}</div><div class="farrow">↓</div>
     ${nodes || '<div class="fend">Queue empty</div>'}${end}${other}</div>`;
