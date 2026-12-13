@@ -82,7 +82,7 @@ nav button.on{color:var(--cy)}
 <script>
 const tg = window.Telegram && Telegram.WebApp; if (tg && tg.initData) { tg.ready(); tg.expand(); }
 const TABS = [['overview','◎','Overview'],['tasks','☰','Tasks'],['roadmap','➜','Roadmap'],['history','⏱','History'],['decisions','✓','Decisions']];
-const GROUPS = {running:['Running','#3ddc97'],queued:['Queued (idle)','#25d0f0'],approval:['Needs approval','#f07c00'],waiting:['After other task','#f0b400'],owner:['Owner','#c9a7ff'],blocked:['Blocked','#8a94a8'],done:['Done','#5d6d8f'],other:['Other','#8a94a8']};
+const GROUPS = {running:['Running','#3ddc97'],queued:['Queued (idle)','#25d0f0'],approval:['Needs approval','#f07c00'],waiting:['After other task','#f0b400'],owner:['Owner','#c9a7ff'],blocked:['Blocked','#8a94a8'],postponed:['Postponed','#8a94a8'],done:['Done','#5d6d8f'],other:['Other','#8a94a8']};
 const PRIO = {P1:'#ff5a4f',P2:'#f07c00',P3:'#25d0f0',P4:'#8a94a8'};
 // Telegram Mini Apps put '#tgWebAppData=...' in the URL hash, so the tab is NOT kept in the hash.
 const TABKEYS = ['overview','tasks','roadmap','history','decisions'];
@@ -132,7 +132,7 @@ function openTask(id){
   if (!el) return;
   el.querySelector('details').open = true;
   el.classList.add('hl'); setTimeout(() => el.classList.remove('hl'), 1800);
-  setTimeout(() => el.scrollIntoView({behavior:'smooth', block:'center'}), 30);
+  requestAnimationFrame(() => requestAnimationFrame(() => { const y = el.getBoundingClientRect().top + window.scrollY - 90; window.scrollTo(0, Math.max(0, y)); }));
 }
 function flow(){
   const Q = D.idle; if(!Q) return '';
@@ -180,7 +180,7 @@ function overview(){
   <h2>Running automatically</h2><div class="card"><ul class="l">${D.scheduled.map(s=>`<li><b>${esc(s.ID)}</b> ${md(s.What)}<div class="sm mu">${md(s.When)}</div></li>`).join('')}</ul></div>`;
 }
 function tasks(){
-  const keys = ['open','running','queued','approval','waiting','owner','blocked','done','all'];
+  const keys = ['open','running','queued','approval','waiting','owner','blocked','postponed','done','all'];
   const lab = k => k=='open'?'Open':k=='all'?'All':GROUPS[k][0];
   const n = k => k=='all'?D.tasks.length:k=='open'?D.tasks.filter(t=>t.group!='done').length:D.tasks.filter(t=>t.group==k).length;
   const list = D.tasks.filter(t => filt=='all' || (filt=='open' ? t.group!='done' : t.group==filt));
