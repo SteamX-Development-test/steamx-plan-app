@@ -55,6 +55,23 @@ nav button{background:none;border:0;color:var(--mu);font:600 11px/1.2 inherit;pa
 nav button i{font-style:normal;font-size:19px}
 nav button.on{color:var(--cy)}
 .err{padding:40px 20px;text-align:center;color:var(--mu)}
+
+.flow{position:relative;margin:4px 0 6px}
+.fdone{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:2px}
+.fdone span{font-size:11px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--mu);border-radius:20px;padding:3px 9px}
+.farrow{text-align:center;color:var(--mu);font-size:14px;line-height:16px;margin:2px 0}
+.fgate{border:1px dashed #25d0f0aa;border-radius:12px;padding:8px 10px;text-align:center;font-size:12px;color:var(--mu)}
+.fgate b{color:var(--tx);font-size:12.5px} .dots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
+.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.15);display:inline-block} .dots i.on{background:#3ddc97}
+.fnode{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.fnode.first{border-color:#25d0f0;box-shadow:0 0 0 1px #25d0f055 inset}
+.fnode.run{border-color:#3ddc97;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px #3ddc9733}}
+.fnum{flex:none;width:26px;height:26px;border-radius:50%;background:#1b3266;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+.fnode.first .fnum{background:#25d0f0;color:#081631} .fnode.run .fnum{background:#3ddc97;color:#081631}
+.fbody{flex:1;min-width:0} .fid{font-weight:800;font-size:13.5px} .ftag{font-size:10px;font-weight:800;border-radius:8px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.ftit{font-size:12px;color:var(--mu);margin-top:2px} .fest{font-size:11px;color:var(--mu);white-space:nowrap}
+.fend{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--mu)}
 </style></head><body>
 <header><div class="k">SteamX · Senior curriculum</div><h1>Plan &amp; progress</h1><div class="u" id="upd">loading…</div></header>
 <main id="main"><div class="err">Loading the plan…</div></main>
@@ -102,6 +119,26 @@ function taskCard(t){
   <div class="m">⏳ ${md(t['Est.'])} · start: ${md(t['Start rule'])}</div></summary>
   <div class="more">Status: ${md(t.Status)}${t.Notes?'<br>Notes: '+md(t.Notes):''}</div></details></div>`;
 }
+
+function short(s){ s=(s||'').replace(/\*\*/g,''); const c=s.search(/[:(;]/); if(c>12) s=s.slice(0,c); return s.length>64? s.slice(0,62)+'…' : s.trim(); }
+function flow(){
+  const Q = D.idle; if(!Q) return '';
+  const done = Q.done.map(i=>`<span>✓ ${i.ids.join('+')}</span>`).join('');
+  const nodes = Q.queue.map((i,k)=>{
+    const cls = i.state=='running' ? 'run' : (k==0 ? 'first' : '');
+    const tag = i.state=='running' ? `<span class="ftag" style="background:#3ddc97;color:#081631">RUNNING</span>` : (k==0 ? `<span class="ftag" style="background:#25d0f0;color:#081631">NEXT</span>` : '');
+    return `${k? '<div class="farrow">↓</div>':''}<div class="fnode ${cls}" onclick="filt='queued';go('tasks')"><div class="fnum">${k+1}</div>
+      <div class="fbody"><span class="fid">${i.ids.join(' + ')}</span>${tag}<div class="ftit">${esc(short(i.title))}</div></div><div class="fest">⏳ ${esc(i.est)}</div></div>`;}).join('');
+  const qc = Math.min(Q.quiet_checks,2);
+  const running = Q.queue.some(i=>i.state=='running');
+  const gate = running ? `<b>Working now</b> · one task at a time` :
+     `<b>Starts when the server is quiet</b><span class="dots">${[0,1].map(n=>`<i class="${n<qc?'on':''}"></i>`).join('')}</span><br>low load, &gt;3 GB RAM free, no other agent · 2 checks in a row (~20 min)`;
+  const after = D.tasks.filter(t=>t.group=='waiting' || (t.group=='approval' && /after/i.test(t['Start rule']||'')));
+  const end = after.length ? `<div class="farrow">↓</div><div class="fend">Then, when unlocked: ${after.map(t=>`<b>${esc(t.ID)}</b> <span class="sm">(${esc(short(t['Start rule']))})</span>`).join(' · ')}</div>` : '';
+  const other = Q.other.length ? `<div class="sm mu" style="margin-top:8px">Off the queue: ${Q.other.map(i=>`${i.ids.join('+')} (${i.state})`).join(' · ')}</div>` : '';
+  return `<div class="flow">${done?`<div class="fdone">${done}</div><div class="farrow">↓</div>`:''}<div class="fgate">${gate}</div><div class="farrow">↓</div>
+    ${nodes || '<div class="fend">Queue empty</div>'}${end}${other}</div>`;
+}
 function overview(){
   const c = k => D.tasks.filter(t => t.group==k).length;
   const open = D.tasks.filter(t => t.group!='done');
@@ -114,13 +151,14 @@ function overview(){
    ${S(open.length,'open tasks',"filt='open';go('tasks')")}
    ${S(c('approval'),'need approval',"filt='approval';go('tasks')",'or')}
    ${S(c('running'),'running',"filt='running';go('tasks')",'ok')}
-   ${S(c('queued'),'queued (idle)',"filt='queued';go('tasks')",'cy')}
+   ${S(c('queued'),'queued (idle)',"document.querySelector('.flow').scrollIntoView({behavior:'smooth'})",'cy')}
    ${S(D.decisions.length,'decisions',"go('decisions')")}</div>
   <h2 class="need">Needed from you</h2>
   ${appr.length ? `<div class="sm mu sub">Approve or reject (${appr.length})</div>${appr.map(taskCard).join('')}` : ''}
   ${mine.length ? `<div class="sm mu sub">Your tasks (${mine.length})</div>${mine.map(taskCard).join('')}` : ''}
   <div class="sm mu sub">Only you can do</div><div class="card"><ul class="l">${D.owner.map(o=>`<li>${md(o)}</li>`).join('')}</ul></div>
   ${D.questions.length ? `<button class="card linkcard" onclick="go('decisions')"><b>${D.questions.length} open questions</b> <span class="sm mu">tap to answer in Decisions ›</span></button>` : ''}
+  <h2>Automatic queue</h2>${flow()}
   <h2>Near goals</h2>${D.goals.map(goalCard).join('')}
   <h2>Where each part stands</h2>${D.status.map(s=>`<div class="card lv"><b>${md(s.Area)}</b>
    <div class="kv"><span>Built: </span>${md(s.Built)}</div><div class="kv"><span>Checked: </span>${md(s.Checked)}</div>
@@ -133,7 +171,7 @@ function tasks(){
   const lab = k => k=='open'?'Open':k=='all'?'All':GROUPS[k][0];
   const n = k => k=='all'?D.tasks.length:k=='open'?D.tasks.filter(t=>t.group!='done').length:D.tasks.filter(t=>t.group==k).length;
   const list = D.tasks.filter(t => filt=='all' || (filt=='open' ? t.group!='done' : t.group==filt));
-  return `<div class="chips">${keys.filter(k=>n(k)).map(k=>`<button class="chip ${k==filt?'on':''}" onclick="filt='${k}';render()">${lab(k)} ${n(k)}</button>`).join('')}</div>
+  return (filt=='queued' ? flow() : '') + `<div class="chips">${keys.filter(k=>n(k)).map(k=>`<button class="chip ${k==filt?'on':''}" onclick="filt='${k}';render()">${lab(k)} ${n(k)}</button>`).join('')}</div>
    ${list.map(taskCard).join('') || '<div class="err">No tasks here.</div>'}
    <div class="sm mu" style="margin:10px 4px">P1 do next · P2 soon · P3 later · P4 someday. Tap a task for details.</div>`;
 }
