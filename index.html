@@ -26,7 +26,9 @@ h2{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--cy);fo
 .steps div{font-size:14px;padding:3px 0;display:flex;gap:8px;color:var(--mu)}
 .steps div.ok{color:var(--tx)} .steps b{width:16px;flex:none;color:#5d6d8f} .steps .ok b{color:var(--cy)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
+.stat{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
+.stat:active{transform:scale(.97);border-color:var(--cy)}
+h2.need{color:var(--or)} .sub{margin:8px 4px 4px} .linkcard{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .stat b{display:block;font-size:22px;font-weight:800} .stat span{font-size:11px;color:var(--mu)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -105,19 +107,25 @@ function overview(){
   const open = D.tasks.filter(t => t.group!='done');
   const next = open.filter(t => t.P=='P1');
   const gd = D.goals.reduce((a,g)=>a+g.done,0), gt = D.goals.reduce((a,g)=>a+g.total,0);
+  const S = (val, lab, js, col) => `<button class="stat" onclick="${js}"><b${col?` style="color:var(--${col})"`:''}>${val}</b><span>${lab} ›</span></button>`;
+  const appr = D.tasks.filter(t => t.group=='approval'), mine = D.tasks.filter(t => t.group=='owner');
   return `<div class="stats">
-   <div class="stat"><b style="color:var(--cy)">${gd}/${gt}</b><span>goal steps done</span></div>
-   <div class="stat"><b>${open.length}</b><span>open tasks</span></div>
-   <div class="stat"><b style="color:var(--or)">${c('approval')}</b><span>need approval</span></div>
-   <div class="stat"><b style="color:var(--ok)">${c('running')}</b><span>running</span></div>
-   <div class="stat"><b style="color:var(--cy)">${c('queued')}</b><span>queued (idle)</span></div>
-   <div class="stat"><b>${D.decisions.length}</b><span>decisions</span></div></div>
+   ${S(gd+'/'+gt,'goal steps done',"go('roadmap')",'cy')}
+   ${S(open.length,'open tasks',"filt='open';go('tasks')")}
+   ${S(c('approval'),'need approval',"filt='approval';go('tasks')",'or')}
+   ${S(c('running'),'running',"filt='running';go('tasks')",'ok')}
+   ${S(c('queued'),'queued (idle)',"filt='queued';go('tasks')",'cy')}
+   ${S(D.decisions.length,'decisions',"go('decisions')")}</div>
+  <h2 class="need">Needed from you</h2>
+  ${appr.length ? `<div class="sm mu sub">Approve or reject (${appr.length})</div>${appr.map(taskCard).join('')}` : ''}
+  ${mine.length ? `<div class="sm mu sub">Your tasks (${mine.length})</div>${mine.map(taskCard).join('')}` : ''}
+  <div class="sm mu sub">Only you can do</div><div class="card"><ul class="l">${D.owner.map(o=>`<li>${md(o)}</li>`).join('')}</ul></div>
+  ${D.questions.length ? `<button class="card linkcard" onclick="go('decisions')"><b>${D.questions.length} open questions</b> <span class="sm mu">tap to answer in Decisions ›</span></button>` : ''}
   <h2>Near goals</h2>${D.goals.map(goalCard).join('')}
   <h2>Where each part stands</h2>${D.status.map(s=>`<div class="card lv"><b>${md(s.Area)}</b>
    <div class="kv"><span>Built: </span>${md(s.Built)}</div><div class="kv"><span>Checked: </span>${md(s.Checked)}</div>
    <div class="kv"><span>Simulation: </span>${md(s.Simulation)}</div><div class="kv miss"><span>Missing: </span>${md(s['Still missing'])}</div></div>`).join('')}
   <h2>Next up (P1)</h2>${next.map(taskCard).join('')}
-  <h2>Only the owner can do</h2><div class="card"><ul class="l">${D.owner.map(o=>`<li>${md(o)}</li>`).join('')}</ul></div>
   <h2>Running automatically</h2><div class="card"><ul class="l">${D.scheduled.map(s=>`<li><b>${esc(s.ID)}</b> ${md(s.What)}<div class="sm mu">${md(s.When)}</div></li>`).join('')}</ul></div>`;
 }
 function tasks(){
